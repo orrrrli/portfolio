@@ -103,6 +103,11 @@ const SOCIAL_ICONS: Record<string, ReactNode> = {
       <path d="m2 7 10 6 10-6" />
     </svg>
   ),
+  Status: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
+  ),
 };
 
 /** Id of the skill tabs, the target of the marquee links. */
