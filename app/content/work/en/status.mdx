@@ -1,5 +1,5 @@
 ---
-title: "status – Uptime Monitor"
+title: "Production Monitoring – Uptime, Alerts & Logs"
 publishedAt: "2026-11-30"
 summary: "Uptime monitor and public status page for the client platforms I run on a shared VPS. A Cloudflare Worker checks every app once a minute from outside the server, alerts on Telegram after two failures in a row, and shows the last hour minute by minute plus 90-day uptime. Free tier, about 300 lines of TypeScript."
 images:
@@ -45,4 +45,4 @@ The status page tells me something is down. To see why, a read-only [Dozzle](htt
 
 - Alerts arrive on Telegram within about two minutes of an outage, checked end to end with a target that failed on purpose.
 - A public page at [status.orlando.codes](https://status.orlando.codes) with state, latency, the last 60 checks and 90-day uptime per app.
-- Runs on the Cloudflare free tier. Code: [github.com/orrrrli/status](https://github.com/orrrrli/status).
+- Runs on the Cloudflare free tier. Code: [github.com/orrrrli/uptime-monitor](https://github.com/orrrrli/uptime-monitor).
