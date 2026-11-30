@@ -1,7 +1,7 @@
 ---
 title: "status – Uptime Monitor"
 publishedAt: "2026-11-30"
-summary: "Uptime monitor and public status page for the client platforms I run on a shared VPS. A Cloudflare Worker checks every app once a minute from outside the server, alerts on Telegram after two failures in a row, and serves 90 days of daily uptime. Free tier, about 250 lines of TypeScript."
+summary: "Uptime monitor and public status page for the client platforms I run on a shared VPS. A Cloudflare Worker checks every app once a minute from outside the server, alerts on Telegram after two failures in a row, and shows the last hour minute by minute plus 90-day uptime. Free tier, about 300 lines of TypeScript."
 images:
   - "/images/projects/status.jpg"
 team:
@@ -23,12 +23,16 @@ stack:
 
 Three production platforms (an e-commerce store, a multi-school management system and a multi-hospital platform) run as Docker containers on one VPS. If one went down, I found out when a client messaged me. There was no alert, no uptime history and no single place to read the logs of the three.
 
+## Architecture
+
+![Cloudflare Worker checks three apps on a shared VPS every minute, stores results in D1 and alerts on Telegram; on the VPS, Dozzle reads container logs through a socket proxy and is reachable only over Tailscale](/images/status/architecture.svg)
+
 ## Decisions
 
 - **The monitor runs outside the server it watches.** A monitor on the same VPS dies with it and never sends the alert that matters most. The checks run on a Cloudflare Worker with a cron trigger, so a full VPS outage still pages me.
 - **Two failures in a row before an alert.** A deploy swaps a container in a few seconds, and one failed check during it is noise. Two consecutive failures send one "DOWN" message, nothing while it stays down, and one "RECOVERED" when it comes back. If the Telegram call fails, the state is not marked as sent, so the next run tries again.
 - **A health endpoint must return an exact body.** A single-page app falls back to `index.html` with a 200 for unknown paths, so a broken API behind it would look healthy. The check compares the body to `{"status":"healthy"}`, and HTML counts as down.
-- **D1, not KV.** One state write per app per minute is over 4,000 writes a day, and the KV free tier allows 1,000. D1 allows 100,000. Uptime is stored as one row per app per day, so the page reads at most 90 rows per app.
+- **D1, not KV.** One state write per app per minute is over 4,000 writes a day, and the KV free tier allows 1,000. D1 allows 100,000. Each check is kept for one hour for the per-minute bars, and uptime is stored as one row per app per day, so a page view reads at most 60 checks and 90 days per app.
 - **Client names stay private.** The repo is public, but the target URLs live in a Worker secret. The page shows a label per app and a domain only where the owner agreed.
 
 ## Logs
@@ -37,6 +41,8 @@ The status page tells me something is down. To see why, a read-only [Dozzle](htt
 
 ## Result
 
+<img src="/images/status/telegram-alerts.png" alt="Telegram messages from the monitor bot: DOWN for a test target with cause unexpected body, then RECOVERED one minute later" style={{ maxWidth: "560px" }} />
+
 - Alerts arrive on Telegram within about two minutes of an outage, checked end to end with a target that failed on purpose.
-- A public page at [status.orlando.codes](https://status.orlando.codes) with state, latency and 90 days of daily uptime per app.
+- A public page at [status.orlando.codes](https://status.orlando.codes) with state, latency, the last 60 checks and 90-day uptime per app.
 - Runs on the Cloudflare free tier. Code: [github.com/orrrrli/status](https://github.com/orrrrli/status).
