@@ -20,6 +20,7 @@ export const en: Content = {
     { name: "GitHub", link: "https://github.com/orrrrli" },
     { name: "LinkedIn", link: "https://www.linkedin.com/in/castasan-orlando/" },
     { name: "Email", link: `mailto:${person.email}` },
+    { name: "Status", link: "https://status.orlando.codes" },
   ],
   home: {
     label: "Home",
