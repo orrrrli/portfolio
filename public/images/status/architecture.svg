@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="t d">
+  <title id="t">status: uptime monitor and log viewer architecture</title>
+  <desc id="d">A Cloudflare Worker on a one-minute cron checks three apps on a shared VPS over HTTPS, stores results in D1, sends Telegram alerts and serves the public status page. On the VPS, Dozzle reads container logs through a socket proxy and is reachable only over Tailscale.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#62dfd2"/></marker>
+    <marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#9c8cff"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f0b45b"/></marker>
+    <style>
+      .bg { fill: #0b1018; }
+      .zone { fill: none; stroke: rgba(255,255,255,.14); stroke-dasharray: 6 6; }
+      .zl { font: 500 14px ui-monospace, "IBM Plex Mono", Menlo, monospace; fill: #7d8b9f; letter-spacing: .08em; }
+      .box { fill: #101721; stroke: rgba(255,255,255,.2); }
+      .key { stroke: #62dfd2; }
+      .h { font: 600 17px "IBM Plex Sans", system-ui, sans-serif; fill: #f5f7fa; }
+      .s { font: 14px ui-monospace, "IBM Plex Mono", Menlo, monospace; fill: #a9b4c4; }
+      .lbl { font: 13px ui-monospace, "IBM Plex Mono", Menlo, monospace; fill: #7d8b9f; }
+      .ln { fill: none; stroke: #62dfd2; stroke-width: 1.6; }
+      .lv { fill: none; stroke: #9c8cff; stroke-width: 1.6; }
+      .lm { fill: none; stroke: #f0b45b; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="660" rx="6"/>
+
+  <!-- Cloudflare zone -->
+  <rect class="zone" x="24" y="40" width="500" height="480" rx="6"/>
+  <text class="zl" x="44" y="68">CLOUDFLARE · FREE TIER</text>
+
+  <rect class="box" x="60" y="90" width="210" height="56" rx="4"/>
+  <text class="h" x="76" y="114">Cron trigger</text>
+  <text class="s" x="76" y="134">every minute</text>
+
+  <rect class="box key" x="60" y="200" width="210" height="72" rx="4"/>
+  <text class="h" x="76" y="226">Worker</text>
+  <text class="s" x="76" y="246">checks · alerts</text>
+  <text class="s" x="76" y="264">status page</text>
+
+  <rect class="box" x="60" y="330" width="210" height="56" rx="4"/>
+  <text class="h" x="76" y="354">D1</text>
+  <text class="s" x="76" y="374">state · daily · 1h</text>
+
+  <rect class="box" x="60" y="440" width="210" height="56" rx="4"/>
+  <text class="h" x="76" y="464">status.orlando.codes</text>
+  <text class="s" x="76" y="484">public page</text>
+
+  <rect class="box" x="300" y="330" width="200" height="56" rx="4"/>
+  <text class="h" x="316" y="354">Telegram</text>
+  <text class="s" x="316" y="374">DOWN · RECOVERED</text>
+
+  <path class="ln" d="M165 146V196" marker-end="url(#a)"/>
+  <path class="ln" d="M165 272V326" marker-end="url(#a)"/>
+  <path class="ln" d="M165 386V436" marker-end="url(#a)"/>
+  <text class="lbl" x="174" y="416">reads</text>
+  <path class="lm" d="M240 272V300H400V326" marker-end="url(#m)"/>
+  <text class="lbl" x="282" y="292">after 2 failures in a row</text>
+
+  <!-- VPS zone -->
+  <rect class="zone" x="560" y="40" width="616" height="480" rx="6"/>
+  <text class="zl" x="580" y="68">SHARED VPS · DOCKER</text>
+
+  <path class="ln" d="M270 236H596" marker-end="url(#a)"/>
+  <text class="lbl" x="296" y="226">HTTPS GET · 10 s timeout</text>
+  <text class="lbl" x="296" y="256">exact body or it is down</text>
+
+  <rect class="box" x="600" y="208" width="190" height="56" rx="4"/>
+  <text class="h" x="616" y="232">nginx</text>
+  <text class="s" x="616" y="252">Cloudflare IPs only</text>
+
+  <rect class="box" x="850" y="124" width="300" height="52" rx="4"/>
+  <text class="h" x="866" y="147">E-commerce</text>
+  <text class="s" x="866" y="166">GET /</text>
+  <rect class="box" x="850" y="210" width="300" height="52" rx="4"/>
+  <text class="h" x="866" y="233">School platform</text>
+  <text class="s" x="866" y="252">GET /api/health</text>
+  <rect class="box" x="850" y="296" width="300" height="52" rx="4"/>
+  <text class="h" x="866" y="319">Hospital platform</text>
+  <text class="s" x="866" y="338">GET /api/health</text>
+
+  <path class="ln" d="M790 236H815V150H846" marker-end="url(#a)"/>
+  <path class="ln" d="M790 236H846" marker-end="url(#a)"/>
+  <path class="ln" d="M815 236V322H846" marker-end="url(#a)"/>
+
+  <rect class="box" x="600" y="440" width="210" height="56" rx="4"/>
+  <text class="h" x="616" y="464">Socket proxy</text>
+  <text class="s" x="616" y="484">GET only · POST 403</text>
+
+  <rect class="box" x="850" y="440" width="300" height="56" rx="4"/>
+  <text class="h" x="866" y="464">Dozzle</text>
+  <text class="s" x="866" y="484">read-only logs · 127.0.0.1</text>
+
+  <path class="lv" d="M1150 150H1164M1150 236H1164M1150 322H1164"/>
+  <path class="lv" d="M1164 150V400H705V436" marker-end="url(#v)"/>
+  <text class="lbl" x="724" y="392">container logs</text>
+  <path class="lv" d="M810 468H846" marker-end="url(#v)"/>
+
+  <!-- Outside: my devices -->
+  <path class="lv" d="M1000 496V578" marker-end="url(#v)"/>
+  <text class="lbl" x="1010" y="544">tailscale serve :8443</text>
+  <rect class="box" x="850" y="582" width="300" height="52" rx="4"/>
+  <text class="h" x="866" y="605">My devices</text>
+  <text class="s" x="866" y="624">tailnet only</text>
+</svg>

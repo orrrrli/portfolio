@@ -1,7 +1,7 @@
 ---
 title: "status – Monitor de Uptime"
 publishedAt: "2026-11-30"
-summary: "Monitor de uptime y status page pública para las plataformas de clientes que corro en un VPS compartido. Un Cloudflare Worker revisa cada app una vez por minuto desde fuera del servidor, avisa por Telegram después de dos fallos seguidos y muestra 90 días de uptime diario. Plan gratuito, unas 250 líneas de TypeScript."
+summary: "Monitor de uptime y status page pública para las plataformas de clientes que corro en un VPS compartido. Un Cloudflare Worker revisa cada app una vez por minuto desde fuera del servidor, avisa por Telegram después de dos fallos seguidos y muestra la última hora minuto a minuto más el uptime de 90 días. Plan gratuito, unas 300 líneas de TypeScript."
 images:
   - "/images/projects/status.jpg"
 team:
@@ -23,12 +23,16 @@ stack:
 
 Tres plataformas en producción (una tienda en línea, un sistema de gestión para varias escuelas y una plataforma para varios hospitales) corren como containers de Docker en un solo VPS. Si una se caía, me enteraba cuando un cliente me escribía. No había alerta, ni historial de uptime, ni un solo lugar para leer los logs de las tres.
 
+## Arquitectura
+
+![Un Cloudflare Worker revisa tres apps en un VPS compartido cada minuto, guarda los resultados en D1 y avisa por Telegram; en el VPS, Dozzle lee los logs de los containers a través de un socket proxy y solo se abre por Tailscale](/images/status/architecture.svg)
+
 ## Decisiones
 
 - **El monitor corre fuera del servidor que revisa.** Un monitor en el mismo VPS se cae con él y nunca manda la alerta que más importa. Los checks corren en un Cloudflare Worker con un cron trigger, así que aunque se caiga todo el VPS, la alerta llega.
 - **Dos fallos seguidos antes de avisar.** Un deploy cambia un container en unos segundos, y un check fallido en ese momento es ruido. Dos fallos seguidos mandan un solo mensaje "DOWN", nada mientras siga caído, y un "RECOVERED" cuando vuelve. Si la llamada a Telegram falla, el estado no se marca como enviado y la siguiente corrida lo intenta otra vez.
 - **El health endpoint tiene que devolver un body exacto.** Una single-page app responde `index.html` con 200 en rutas desconocidas, así que una API rota detrás de ella se vería sana. El check compara el body con `{"status":"healthy"}`, y si llega HTML cuenta como caída.
-- **D1, no KV.** Un write de estado por app por minuto son más de 4,000 writes al día, y el plan gratuito de KV permite 1,000. D1 permite 100,000. El uptime se guarda en una fila por app por día, así que la página lee como máximo 90 filas por app.
+- **D1, no KV.** Un write de estado por app por minuto son más de 4,000 writes al día, y el plan gratuito de KV permite 1,000. D1 permite 100,000. Cada check se guarda una hora para las barras por minuto, y el uptime se guarda en una fila por app por día, así que cada visita a la página lee como máximo 60 checks y 90 días por app.
 - **Los nombres de los clientes no se publican.** El repo es público, pero las URLs viven en un secret del Worker. La página muestra una etiqueta por app y el dominio solo donde el dueño estuvo de acuerdo.
 
 ## Logs
@@ -38,5 +42,5 @@ La status page me dice que algo se cayó. Para ver por qué, una instancia de [D
 ## Resultado
 
 - Las alertas llegan a Telegram unos dos minutos después de una caída, probado de punta a punta con un target que fallaba a propósito.
-- Una página pública en [status.orlando.codes](https://status.orlando.codes) con estado, latencia y 90 días de uptime diario por app.
+- Una página pública en [status.orlando.codes](https://status.orlando.codes) con estado, latencia, los últimos 60 checks y el uptime de 90 días por app.
 - Corre en el plan gratuito de Cloudflare. Código: [github.com/orrrrli/status](https://github.com/orrrrli/status).
